@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belmahdi Design Studio</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f4f6;
+}
+header {
+  background: #111827;
+  color: white;
+  padding: 15px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+}
+.container {
+  display: flex;
+  height: calc(100vh - 60px);
+}
+.sidebar {
+  width: 250px;
+  background: white;
+  padding: 15px;
+  box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+.sidebar input, .sidebar button {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px;
+}
+.canvas {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#stage {
+  width: 800px;
+  height: 500px;
+  background: white;
+  border: 2px solid #ccc;
+  position: relative;
+  overflow: hidden;
+}
+.element {
+  position: absolute;
+  cursor: move;
+}
+.shape {
+  width: 100px;
+  height: 100px;
+}
+</style>
+</head>
+<body>
+<header>Belmahdi Design Studio</header>
+<div class="container">
+  <div class="sidebar">
+    <input type="text" id="textInput" placeholder="Write text">
+    <input type="color" id="colorInput" value="#000000">
+    <button onclick="addText()">Add Text</button>
+    <button onclick="addShape()">Add Shape</button>
+    <button onclick="downloadImage()">Export PNG</button>
+  </div>
+  <div class="canvas">
+    <div id="stage"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const stage = document.getElementById('stage');
+let selected = null;
+
+function makeDraggable(el) {
+  let offsetX = 0, offsetY = 0;
+
+  el.onmousedown = function(e) {
+    selected = el;
+    offsetX = e.clientX - el.offsetLeft;
+    offsetY = e.clientY - el.offsetTop;
+    document.onmousemove = drag;
+    document.onmouseup = stopDrag;
+  };
+
+  function drag(e) {
+    el.style.left = (e.clientX - offsetX) + 'px';
+    el.style.top = (e.clientY - offsetY) + 'px';
+  }
+
+  function stopDrag() {
+    document.onmousemove = null;
+    document.onmouseup = null;
+  }
+}
+
+function addText() {
+  const text = document.getElementById('textInput').value || 'Belmahdi';
+  const color = document.getElementById('colorInput').value;
+
+  const el = document.createElement('div');
+  el.className = 'element';
+  el.style.color = color;
+  el.style.left = '50px';
+  el.style.top = '50px';
+  el.style.fontSize = '24px';
+  el.textContent = text;
+
+  makeDraggable(el);
+  stage.appendChild(el);
+}
+
+function addShape() {
+  const color = document.getElementById('colorInput').value;
+
+  const el = document.createElement('div');
+  el.className = 'element shape';
+  el.style.background = color;
+  el.style.left = '80px';
+  el.style.top = '80px';
+
+  makeDraggable(el);
+  stage.appendChild(el);
+}
+
+function downloadImage() {
+  html2canvas(stage).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'Belmahdi-design.png';
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+</script>
+</body>
+</html>
